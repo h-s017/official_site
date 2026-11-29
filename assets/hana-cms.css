@@ -38,3 +38,6 @@
  .home-news[data-news-layout="list"] .news-row h3{font-size:16px!important;}
  .home-news[data-news-layout="list"] .news-row p{-webkit-line-clamp:1;}
 }
+
+/* Fragrance Wheel: preserve the full article HERO in all journal thumbnails. */
+img[src*="hfugue-fragrance-wheel.svg"]{object-fit:contain!important;object-position:center!important;background:#faf9f6!important;}
