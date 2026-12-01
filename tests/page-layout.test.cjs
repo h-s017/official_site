@@ -49,10 +49,10 @@ test('new page defaults include only that page sections and existing photo slots
 test('legacy custom course drafts inherit the matching native card group without losing content', () => {
   const desc = { ...descriptor, cardGroups: [
     { id: 'section-1:series', count: 3, links: ['/overture/'], labels: ['VOL. 1'] },
-    { id: 'section-2:other', count: 2, links: ['/helori/','/KPIA/'], labels: ['HELORI','KPIA'] }
+    { id: 'section-2:other', count: 2, links: ['/helori/','/kpia/'], labels: ['HELORI','KPIA'] }
   ] };
   const draft = { sections: [{ id: 'custom-kpia', title: 'KPIA 專業調香導師證書',
-    body: '系統進修\n課後資源', label: '查看 KPIA →', link: '/KPIA/', visible: false, image: '/assets/example.webp' }] };
+    body: '系統進修\n課後資源', label: '查看 KPIA →', link: '/kpia/', visible: false, image: '/assets/example.webp' }] };
   const saved = model.normalize(draft, desc), custom = saved.sections[0];
   assert.equal(custom.template, 'card'); assert.equal(custom.cardGroup, 'section-2:other');
   assert.equal(custom.cardIndex, 2); assert.equal(custom.eyebrow, 'KPIA');

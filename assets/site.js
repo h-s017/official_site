@@ -120,7 +120,7 @@
           <a class="nav-subitem" href="/accord-etude/"><strong class="nav-vol">Vol. 2</strong>　調香師的和弦練習曲</a>
           <a class="nav-subitem" href="/practice/"><strong class="nav-vol">Vol. 0</strong>　氣味自修室</a>
           <a href="/helori/">HELORI 香氣探索體驗</a>
-          <a href="/KPIA/">KPIA 大韓專業調香師證書</a>
+          <a href="/kpia/">KPIA 大韓專業調香師證書</a>
           <a href="/corporate-workshops/">企業團體調香課程</a>
         </div>
       </div>
@@ -217,7 +217,7 @@
 
   const isCoursePage = () => {
     const path = window.location.pathname.replace(/index\.html$/, "");
-    const coursePaths = ["/overture/", "/accord-etude/", "/practice/", "/helori/", "/KPIA/"];
+    const coursePaths = ["/overture/", "/accord-etude/", "/practice/", "/helori/", "/kpia/"];
     return coursePaths.some((p) => path.startsWith(p));
   };
 

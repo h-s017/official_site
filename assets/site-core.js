@@ -391,7 +391,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <a class="nav-subitem" href="/overture/">氣味藝術序曲</a>
           <a class="nav-subitem" href="/practice/">氣味自修室</a>
           <a href="/helori/">HELORI 香氣探索體驗</a>
-          <a href="/KPIA/">KPIA大韓專業調香師證書</a>
+          <a href="/kpia/">KPIA大韓專業調香師證書</a>
         </div>
       </div>
       <a href="/business/">企業品牌合作</a>

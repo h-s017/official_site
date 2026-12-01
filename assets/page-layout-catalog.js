@@ -2,7 +2,7 @@
   const pages = [
     ['/', '首頁'], ['/courses/', '調香課程總覽'], ['/overture-series/', '氣味藝術序曲系列'],
     ['/overture/', 'Vol. 1 一日專業調香師'], ['/accord-etude/', 'Vol. 2 調香師的和弦練習曲'],
-    ['/KPIA/', 'KPIA 專業調香師課程'], ['/helori/', 'HELORI 香氣探索體驗'], ['/practice/', '氣味自修室'],
+    ['/kpia/', 'KPIA 專業調香師課程'], ['/helori/', 'HELORI 香氣探索體驗'], ['/practice/', '氣味自修室'],
     ['/incubation/', '藝術育成'], ['/business/', '品牌合作'], ['/product-development/', '香氛產品開發'],
     ['/pif/', 'PIF 文件整合'], ['/h-fugue-atelier/', '氣味作品'], ['/journal/', '氣味誌'],
     ['/journal/all/', '氣味誌全部文章'], ['/projects/olfactory-culture/', '嗅覺文化'],
