@@ -3,7 +3,7 @@
   const cfg = window.HANA_CMS_CONFIG || {}, homeModel = window.HanaHomeLayout, pageModel = window.HanaPageLayout;
   const pages = window.HanaLayoutPages;
   let activePage = pages.find(p => p.path === new URLSearchParams(location.search).get('page')) || pages[0];
-  let descriptor = null, pendingRecord = null, generation = 0;
+  let descriptor = null, pendingRecord = null, generation = 0, legacyKpiaLayout = null;
   const isHome = () => activePage.path === '/';
   const model = {
     normalize: value => isHome() ? homeModel.normalize(value, descriptor || undefined) : pageModel.normalize(value, descriptor || {}),
@@ -67,6 +67,7 @@
   function completeLoad() {
     if (!pendingRecord || !descriptor) return;
     const data = pendingRecord;
+    legacyKpiaLayout = activePage.path === '/kpia/' ? data.layout?.legacyLayout || null : null;
     updatedAt = data.updated_at;
     published = model.normalize(isHome() ? data.home_layout : data.layout);
     if (isHome()) {
@@ -75,7 +76,7 @@
       published.sections.find(b => b.id === 'about').image ||= '/assets/about-hana-900.webp';
     }
     state = model.normalize(published);
-    draftKey = isHome() ? `hana-home-layout:${cfg.supabaseUrl}:${userId}` : `hana-page-layout:${cfg.supabaseUrl}:${userId}:${activePage.path}`;
+    draftKey = isHome() ? `hana-home-layout:${cfg.supabaseUrl}:${userId}` : `hana-page-layout:${cfg.supabaseUrl}:${userId}:${activePage.path}${activePage.path === '/kpia/' ? ':v2' : ''}`;
     let restored = false;
     try {
       const saved = JSON.parse(localStorage.getItem(draftKey));
@@ -270,7 +271,7 @@
       const layout = model.normalize(state);
       const query = isHome()
         ? db.from('site_settings').update({ home_layout: layout, hero_image_url: layout.hero.image, hero_image_alt: layout.hero.alt }).eq('id', 1)
-        : db.from('site_page_layouts').update({ layout }).eq('page_key', activePage.path);
+        : db.from('site_page_layouts').update({ layout: activePage.path === '/kpia/' && legacyKpiaLayout ? { ...layout, legacyLayout: legacyKpiaLayout } : layout }).eq('page_key', activePage.path);
       const { data, error } = await (updatedAt ? query.eq('updated_at', updatedAt) : query).select('updated_at').single();
       if (error) {
         if (error.code === 'PGRST116') throw new Error('設定已更新或目前帳號沒有編輯權限。請先儲存草稿並重新載入。');
