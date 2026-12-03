@@ -28,6 +28,7 @@ BEGIN
    OR length(n) NOT BETWEEN 1 AND 50
    OR length(e) NOT BETWEEN 3 AND 100
    OR e !~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$'
+   OR p_consent_at IS NULL
    OR p_consent_at < extract(epoch from timestamptz '2026-12-01 00:00:00+00')::bigint
    OR approved_at > now()+interval '10 minutes'
  THEN RAISE EXCEPTION 'invalid consent payload' USING errcode='22023'; END IF;
@@ -51,7 +52,8 @@ BEGIN
    INSERT INTO public.email_subscribers(name,email,interests,source,path,consent_at)
    VALUES(n,e,array['香氛資訊','調香課程'],'course-booking','/reservation/',approved_at)
    ON CONFLICT (lower(btrim(email))) DO NOTHING;
-   result:='subscribed';
+   IF FOUND THEN result:='subscribed';
+   ELSE result:='already_subscribed'; END IF;
  END IF;
  INSERT INTO shop_private.reservation_newsletter_receipts(order_id,email,consent_at,outcome)
  VALUES(p_order_id,e,approved_at,result);
