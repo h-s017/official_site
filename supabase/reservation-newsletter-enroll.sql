@@ -50,7 +50,7 @@ BEGIN
    result:='already_subscribed';
  ELSE
    INSERT INTO public.email_subscribers(name,email,interests,source,path,consent_at)
-   VALUES(n,e,array['香氛資訊','調香課程'],'course-booking','/reservation/',approved_at)
+   VALUES(n,e,array['調香課程'],'course-booking','/reservation/',approved_at)
    ON CONFLICT (lower(btrim(email))) DO NOTHING;
    IF FOUND THEN result:='subscribed';
    ELSE result:='already_subscribed'; END IF;
