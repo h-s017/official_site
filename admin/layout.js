@@ -2,7 +2,9 @@
   'use strict';
   const cfg = window.HANA_CMS_CONFIG || {}, homeModel = window.HanaHomeLayout, pageModel = window.HanaPageLayout;
   const pages = window.HanaLayoutPages;
-  let activePage = pages.find(p => p.path === new URLSearchParams(location.search).get('page')) || pages[0];
+  const params = new URLSearchParams(location.search);
+  const photoMode = params.get('mode') === 'photos';
+  let activePage = pages.find(p => p.path === params.get('page')) || pages[0];
   let descriptor = null, pendingRecord = null, generation = 0, legacyKpiaLayout = null;
   const isHome = () => activePage.path === '/';
   const model = {
@@ -27,7 +29,7 @@
   const fieldsHtml = block => {
     const fields = fieldsOf(block.id);
     if (!fields.length) return '';
-    return `<details class="copy-editor" open><summary>文字與按鈕（${fields.length}）</summary><input type="search" data-copy-search placeholder="搜尋這個區塊的文字" aria-label="搜尋區塊文字"><div class="copy-list">${fields.map(field => {
+    return `<details class="copy-editor" ${photoMode ? '' : 'open'}><summary>文字與按鈕（${fields.length}）</summary><input type="search" data-copy-search placeholder="搜尋這個區塊的文字" aria-label="搜尋區塊文字"><div class="copy-list">${fields.map(field => {
       const value = Object.hasOwn(block.copy || {}, field.id) ? block.copy[field.id] : field.value;
       const attrs = `data-copy-field="${esc(field.id)}" data-copy-kind="${field.kind}" maxlength="10000"`;
       const input = field.kind === 'text' ? `<textarea ${attrs} rows="${['P','LI','TD','DD'].includes(field.tag) ? 3 : 2}">${esc(value)}</textarea>` : `<input ${attrs} value="${esc(value)}">`;
@@ -49,7 +51,7 @@
       <summary>${esc(name(b.id))}<span>${b.id === 'hero' ? '固定頁首' : b.visible ? '顯示' : '已隱藏'}</span></summary>
       <div class="block-body">${b.id !== 'hero' ? `<div class="block-actions"><button type="button" data-action="up" data-unavailable="${index === (state.hero ? 1 : 0)}">上移</button><button type="button" data-action="down" data-unavailable="${index === items().length - 1}">下移</button>${b.id.startsWith('custom-') ? '<button type="button" data-action="delete">刪除區塊</button>' : ''}</div><label class="check"><input type="checkbox" data-field="visible" ${b.visible ? 'checked' : ''}>顯示這個區塊</label><label>圖文排列<select data-field="layout">${[['original', '原有版面'], ['left', '左圖右文'], ['right', '右圖左文'], ['top', '上圖下文']].map(([v, l]) => `<option value="${v}" ${b.layout === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>` : ''}
       ${cardOptions(b)}${b.id.startsWith('custom-') ? `<label>標題<input data-field="title" maxlength="160" value="${esc(b.title)}"></label><label>內容<textarea data-field="body" maxlength="5000" rows="5">${esc(b.body)}</textarea></label><label>按鈕文字<input data-field="label" maxlength="80" value="${esc(b.label)}"></label><label>按鈕連結<input data-field="link" value="${esc(b.link)}" placeholder="https:// 或 /頁面路徑"></label>` : ''}
-      ${fieldsHtml(b)}
+      ${photoMode ? '' : fieldsHtml(b)}
       <p class="hint">${isHome() ? '區塊照片' : '新增區塊照片（可搭配圖文排列）'}</p>
       <img class="photo-preview" alt="${esc(name(b.id))}照片預覽" ${b.image ? `src="${esc(b.image)}"` : 'hidden'}>
       <label>上傳照片<input type="file" data-file accept="image/jpeg,image/png,image/webp,image/gif"></label>
@@ -60,6 +62,7 @@
       <button type="button" data-action="edit-photo">拖曳照片：裁切與版面位置</button>
       <button type="button" data-action="clear">${isHome() && (b.id === 'hero' || b.id === 'about') ? '還原原始照片' : '移除區塊照片'}</button>
       ${(b.images || []).map((photo, i) => `<details class="existing-photo"><summary>原有照片 ${i + 1}</summary><div class="photo-fields"><img class="photo-preview" src="${esc(photo.url)}" alt="原有照片 ${i + 1} 預覽"><label>更換這張照片<input type="file" data-file data-image="${esc(photo.id)}" accept="image/jpeg,image/png,image/webp,image/gif"></label><label>照片網址<input data-image="${esc(photo.id)}" data-photo-field="url" value="${esc(photo.url)}"></label><label>照片說明<input data-image="${esc(photo.id)}" data-photo-field="alt" value="${esc(photo.alt)}" maxlength="500"></label><label>照片顯示方式<select data-image="${esc(photo.id)}" data-photo-field="fit"><option value="cover" ${photo.fit === 'cover' ? 'selected' : ''}>填滿裁切</option><option value="contain" ${photo.fit === 'contain' ? 'selected' : ''}>完整顯示</option></select></label><label>裁切位置<select data-image="${esc(photo.id)}" data-photo-field="position">${(photo.crop ? ['custom','center','top','bottom'] : ['center','top','bottom']).map(v=>`<option value="${v}" ${(photo.crop ? 'custom' : photo.position)===v?'selected':''}>${{custom:'手動拖曳位置',center:'置中',top:'靠上',bottom:'靠下'}[v]}</option>`).join('')}</select></label><button type="button" data-action="edit-photo" data-image="${esc(photo.id)}">拖曳照片：裁切與版面位置</button><button type="button" data-action="restore-photo" data-image="${esc(photo.id)}">還原這張照片</button></div></details>`).join('')}
+      ${photoMode ? fieldsHtml(b) : ''}
       </div></details>`).join('');
     buttons(); preview();
   }
@@ -110,10 +113,17 @@
     userId = session.user.id; $('#login').hidden = true; $('#editor').hidden = false;
     await loadPage();
   }
+  if (photoMode) {
+    document.title = '更換照片｜HANA CMS';
+    $('h1').textContent = '更換照片';
+  }
   $('#page-select').innerHTML = pages.map(p => `<option value="${esc(p.path)}" ${p.path === activePage.path ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
   $('#page-select').onchange = async e => {
     if (dirty && !confirm('此頁尚有未儲存變更。要捨棄並切換頁面嗎？')) { e.target.value = activePage.path; return; }
-    activePage = pages.find(p => p.path === e.target.value); history.replaceState(null, '', '?page=' + encodeURIComponent(activePage.path)); await loadPage();
+    activePage = pages.find(p => p.path === e.target.value);
+    params.set('page', activePage.path);
+    history.replaceState(null, '', '?' + params.toString());
+    await loadPage();
   };
   $('#login-form').addEventListener('submit', async e => {
     e.preventDefault(); $('#login-error').textContent = '';

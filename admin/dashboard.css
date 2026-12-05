@@ -1,0 +1,41 @@
+.simple-admin {
+  --ink: #111;
+  --muted: #4a4a4a;
+  --line: #dedede;
+  --bg: var(--hana-surface);
+  --brand: #111;
+  --radius: 0;
+  font: 20px/1.6 var(--hana-font-text);
+}
+.simple-admin .sidebar { background: #f7f7f7; color: #111; border-right: 1px solid var(--line); overflow-y: auto; }
+.simple-admin .brand, .simple-admin .topbar h1, .simple-admin .login-card h1, .simple-admin .dialog-form h2 { font-family: var(--hana-font-text); }
+.simple-admin :is(.brand span, .brand-sub, .cms-version, .nav-group-label, .account, .text-button, .sidebar nav a, .sidebar nav button) { color: #4a4a4a; }
+.simple-admin .sidebar nav a { padding: 8px 10px; text-decoration: none; }
+.simple-admin .sidebar nav :is(a, button):hover, .simple-admin .sidebar nav button.active { background: #e9e9e9; color: #111; }
+.simple-admin .sidebar nav button { border-radius: 0; }
+.simple-admin :is(.brand-sub, .cms-version, .nav-group-label, .account, .eyebrow, .meta, small) { font-size: 18px; }
+.simple-admin .topbar { flex-wrap: wrap; }
+.simple-admin .brand-sub { margin-bottom: 16px; }
+.simple-admin .account { margin-top: 24px; }
+.cms-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.cms-action { display: flex; flex-direction: column; min-height: 188px; gap: 10px; padding: 24px; border: 1px solid #dedede; color: #111; background: #fff; text-decoration: none; }
+.cms-action:hover { background: #f7f7f7; border-color: #111; }
+.cms-action:focus-visible { outline: 2px solid #111; outline-offset: 3px; }
+.cms-action strong { font-size: 24px; font-weight: 600; }
+.cms-action span { font-size: 18px; color: #4a4a4a; }
+.cms-action .cms-arrow { margin-top: auto; color: #111; }
+.simple-admin.cms-large { font-size: 24px; }
+.simple-admin.cms-large :is(.cms-action span, .sidebar nav button, .sidebar nav a, .eyebrow, small) { font-size: 22px; }
+@media (max-width: 1050px) {
+  .cms-actions { grid-template-columns: 1fr; }
+  .cms-action { min-height: auto; }
+}
+@media (max-width: 760px) {
+  .simple-admin { font-size: 19px; }
+  .cms-action span, .simple-admin :is(.brand-sub, .cms-version, .nav-group-label, .account, .eyebrow, .meta, small) { font-size: 17px; }
+  .simple-admin .sidebar { border: 0; border-bottom: 1px solid var(--line); }
+  .simple-admin .sidebar nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .simple-admin .sidebar nav button { font-size: inherit; text-align: left; }
+  .simple-admin .nav-group-label { grid-column: 1 / -1; }
+  .simple-admin .account { margin-top: 0; }
+}
