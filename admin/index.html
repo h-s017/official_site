@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <title>HANA 官網後台</title>
+  <link rel="stylesheet" href="/assets/hana-brand.css">
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./dashboard.css">
   <style>
     .cms-version{font-size:12px;color:#8a928b;margin-top:8px}.admin-note{margin:14px 0 24px;color:#68706a}.row-actions{display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap}.dialog-body textarea[name="body"]{font-family:inherit;line-height:1.8}.simple-admin .view{display:none}.simple-admin .view.active{display:block}.simple-admin .content{min-height:100vh}.simple-admin .list-item .badge{white-space:nowrap}.empty small{display:block;margin-top:8px;color:#8a928b;line-height:1.5}.date-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.nav-group-label{margin:18px 0 7px;color:#99a59e;font-size:11px;letter-spacing:.14em}.list-item .meta strong{color:#3f4a44}.link-muted{color:#68706a;text-decoration:none}.link-muted:hover{text-decoration:underline}.cover-upload{display:grid;gap:10px;margin-top:10px}.cover-upload input[type="file"]{width:100%;padding:12px;border:1px dashed #c9cec7;background:#fafbf8}.cover-tools{display:flex;gap:10px;flex-wrap:wrap}.cover-tools button{min-height:42px}.cover-help,.cover-status{display:block;color:#68706a;line-height:1.6}.cover-preview{display:none;width:min(280px,100%);max-height:280px;object-fit:contain;background:#f5f6f3;border:1px solid #dfe3dc}.cover-preview.visible{display:block}@media(max-width:760px){.date-grid{grid-template-columns:1fr}.cover-tools{display:grid}.cover-tools button{width:100%}.dialog-form{max-width:100vw}.dialog-body{padding-bottom:90px}}
   </style>
@@ -28,7 +30,6 @@
       <label>密碼<input id="login-password" type="password" autocomplete="current-password" required minlength="8"></label>
       <button class="primary" type="submit">登入</button>
       <p id="login-error" class="error" role="alert"></p>
-      <p class="cms-version">CMS v20260627-news</p>
     </form>
   </main>
 
@@ -37,13 +38,13 @@
       <div>
         <p class="brand">HANA <span>CMS</span></p>
         <p class="brand-sub">官網內容管理</p>
-        <p class="cms-version">v20260627-news</p>
       </div>
       <nav id="nav">
-        <a href="/admin/layout.html?v=block-editor-v4">網站內容與版面 →</a>
+        <button data-view="dashboard" class="active" aria-current="page">管理總覽</button>
+        <a href="./layout.html">網站內容與版面 →</a>
         <a href="/admin/students/">學員資格審核 →</a>
         <a href="/admin/analytics.html">網站瀏覽統計 →</a>
-        <button data-view="posts" class="active">氣味誌</button>
+        <button data-view="posts">氣味誌</button>
         <p class="nav-group-label">NEWS</p>
         <button data-view="news">最新消息</button>
         <button data-view="fragrance">香氣發布</button>
@@ -55,9 +56,29 @@
     </aside>
 
     <section class="content">
-      <header class="topbar"><div><p class="eyebrow">HANA SCENT ARTIST</p><h1 id="view-title">氣味誌</h1></div><a id="view-site" class="secondary" href="https://hanascent.com" target="_blank" rel="noopener">查看官網</a></header>
+      <header class="topbar"><div><p class="eyebrow">HANA SCENT ARTIST</p><h1 id="view-title">官網管理總覽</h1></div><div class="button-row"><button id="text-size" class="secondary" type="button" aria-pressed="false">放大文字</button><a id="view-site" class="secondary" href="https://hanascent.com" target="_blank" rel="noopener">查看官網</a></div></header>
 
-      <section id="view-posts" class="view active">
+      <section id="view-dashboard" class="view active" aria-labelledby="view-title">
+        <div class="cms-actions">
+          <a class="cms-action" href="./layout.html?mode=photos">
+            <strong>更換照片</strong>
+            <span>上傳首頁主視覺或各頁照片，調整裁切與位置。</span>
+            <span class="cms-arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="cms-action" href="./layout.html">
+            <strong>編排文字與版面</strong>
+            <span>修改文字與按鈕，調整圖文區塊順序，預覽後再發布。</span>
+            <span class="cms-arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="cms-action" href="./analytics.html">
+            <strong>網站瀏覽統計</strong>
+            <span>查看各頁瀏覽次數、進站來源與預約點擊。</span>
+            <span class="cms-arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </section>
+
+      <section id="view-posts" class="view">
         <div class="action-row">
           <input id="post-search" class="search" type="search" placeholder="搜尋氣味誌文章">
           <button id="reload-posts" class="secondary" type="button">重新載入</button>
@@ -167,7 +188,7 @@
   <div id="toast" class="toast" role="status"></div>
 
   <script src="./config.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/assets/vendor/supabase-2.118.0.js"></script>
   <script>
     (() => {
       'use strict';
@@ -178,7 +199,7 @@
       const directionLabels = { 'olfactory-culture': '嗅覺文化', 'scent-creation': '氣味創作', 'heart-village-notes': '心村札記' };
       const announcementLabels = { news: '最新消息', fragrance: '香氣發布', course: '課程發布' };
       const dateStatusLabels = { open: '開放報名', full: '額滿', closed: '暫停／關閉' };
-      const titles = { posts: '氣味誌', news: '最新消息', fragrance: '香氣發布', course: '課程發布', 'course-dates': '開課日期' };
+      const titles = { dashboard: '官網管理總覽', posts: '氣味誌', news: '最新消息', fragrance: '香氣發布', course: '課程發布', 'course-dates': '開課日期' };
       const defaultDirection = 'olfactory-culture';
       const mediaBucket = 'site-media';
       let db = null;
@@ -299,7 +320,12 @@
       }
       function showView(name) {
         $$('.view').forEach(x => x.classList.toggle('active', x.id === `view-${name}`));
-        $$('#nav button').forEach(x => x.classList.toggle('active', x.dataset.view === name));
+        $$('#nav button').forEach(button => {
+          const active = button.dataset.view === name;
+          button.classList.toggle('active', active);
+          if (active) button.setAttribute('aria-current', 'page');
+          else button.removeAttribute('aria-current');
+        });
         $('#view-title').textContent = titles[name] || name;
       }
       function setAuth(session) {
@@ -573,6 +599,10 @@
         setAuth(data.session);
       });
       $('#logout').addEventListener('click', logout);
+      $('#text-size').addEventListener('click', event => {
+        const enlarged = document.body.classList.toggle('cms-large');
+        event.currentTarget.setAttribute('aria-pressed', String(enlarged));
+      });
       $('#nav').addEventListener('click', event => {
         const button = event.target.closest('[data-view]');
         if (button) showView(button.dataset.view);

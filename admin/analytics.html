@@ -28,7 +28,7 @@
       </div>
     </header>
 
-    <div id="status" class="status">正在載入統計資料…</div>
+    <div id="status" class="status" role="status">正在載入統計資料…</div>
     <section id="app" class="hidden">
       <div class="panel" id="reservation-traffic">
         <h2 id="selected-page-title">各分頁｜進站統計</h2>
@@ -75,7 +75,7 @@
   </main>
 
   <script src="./config.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/assets/vendor/supabase-2.118.0.js"></script>
   <script>
     (() => {
       'use strict';
@@ -89,8 +89,7 @@
         click_line:'點擊 LINE', click_course:'點擊課程頁', click_booking:'點擊預約/報名', click_discount:'點擊領優惠券'
       };
       const db = configured && window.supabase ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey) : null;
-      const now = new Date();
-      const since = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000).toISOString();
+      let now = new Date();
       let cachedRows = [];
       const knownPages = {'/':'首頁','/business/':'企業服務','/KPIA/':'KPIA 專業調香課程','/overture/':'氣味藝術序曲 Vol.1','/accord-etude/':'氣味藝術序曲 Vol.2','/courses/':'調香課程','/journal/':'氣味誌','/news/':'最新消息','/ciyu/':'此域 Hineni','/helori/':'Helori','/practice/':'練習與課程','/product-development/':'香氛產品開發','/student-tools/':'學員工具'};
 
@@ -233,25 +232,60 @@
         $('#result-table').innerHTML = resultRows.length ? resultRows.map(([label, value]) => `<tr><td>${escapeHtml(label)}</td><td>${value}</td></tr>`).join('') : '<tr><td colspan="2">目前沒有完成測驗資料。</td></tr>';
       }
 
+      async function fetchEvents(since, until) {
+        const rows = [];
+        const batchSize = 500;
+        let lastId = 0;
+        while (true) {
+          const { data, error } = await db.from('analytics_events')
+            .select('id,created_at,page,path,event_type,source,result_type,session_id')
+            .gte('created_at', since).lte('created_at', until).gt('id', lastId)
+            .order('id').limit(batchSize);
+          if (error) throw error;
+          rows.push(...data);
+          if (data.length < batchSize) return rows;
+          lastId = data.at(-1).id;
+        }
+      }
+
       async function load() {
+        const status = $('#status');
         if (!db) {
-          $('#status').innerHTML = '<div class="notice">後台尚未連接 Supabase。請確認 <code>admin/config.js</code>。</div>';
+          status.textContent = '後台尚未連接 Supabase。';
           return;
         }
-        $('#status').textContent = '正在載入最近 90 日資料…';
+        const reload = $('#reload');
+        reload.disabled = true;
+        status.textContent = '正在載入最近 90 日資料…';
         $('#app').classList.add('hidden');
-        const { data, error } = await db.from('analytics_events').select('created_at,page,path,event_type,source,result_type,session_id').gte('created_at', since).order('created_at', { ascending:false }).limit(10000);
-        if (error) {
-          $('#status').innerHTML = `<div class="notice">無法載入 analytics_events。請先在 Supabase SQL Editor 執行 <code>supabase/analytics_events.sql</code>。<br>${escapeHtml(error.message || '')}</div>`;
-          return;
+        try {
+          const { data: auth, error: authError } = await db.auth.getSession();
+          if (authError) throw authError;
+          if (!auth.session) {
+            status.textContent = '請先回官網管理總覽登入，再開啟網站瀏覽統計。';
+            return;
+          }
+          const { data: allowed, error: accessError } = await db.rpc('can_edit_cms');
+          if (accessError) throw accessError;
+          if (!allowed) {
+            status.textContent = '這個帳號沒有查看網站瀏覽統計的權限。';
+            return;
+          }
+          now = new Date();
+          const since = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000).toISOString();
+          cachedRows = await fetchEvents(since, now.toISOString());
+          renderPages();
+          updatePageChoices();
+          renderSelectedPage();
+          render(cachedRows.filter(within(30)));
+          status.textContent = `已載入最近 90 日 ${cachedRows.length} 筆事件。可切換查看各分頁的進站次數與來源。`;
+          $('#app').classList.remove('hidden');
+        } catch (error) {
+          status.textContent = '無法載入網站瀏覽統計，請重新整理後再試。';
+          console.error('[HANA analytics]', error);
+        } finally {
+          reload.disabled = false;
         }
-        cachedRows = data || [];
-        renderPages();
-        updatePageChoices();
-        renderSelectedPage();
-        render(cachedRows.filter(within(30)));
-        $('#status').textContent = `已載入最近 90 日 ${cachedRows.length} 筆事件；各分頁可切換查看今日、7、30、90 天進站及來源統計。`;
-        $('#app').classList.remove('hidden');
       }
 
       $('#reload').addEventListener('click', load);
