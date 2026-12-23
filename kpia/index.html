@@ -127,13 +127,24 @@
     .page-hero .hero-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:28px}
     .kpia-card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.kpia-card{min-width:0;min-height:250px;padding:32px 28px 30px;border:1px solid var(--line);background:var(--white);display:flex;flex-direction:column}.kpia-card small{display:block;margin-bottom:30px;color:var(--gray500);font-size:13px;letter-spacing:.18em}.kpia-card h3{margin:0 0 12px}.kpia-card p{margin:auto 0 0;color:var(--gray700)}.track-list{border-top:1px solid var(--line)}.track-row{display:grid;grid-template-columns:180px 1fr;gap:28px;padding:20px 0;border-bottom:1px solid var(--line)}.track-row b{font-weight:500}@media(max-width:760px){.kpia-card-grid{grid-template-columns:1fr}.track-row{grid-template-columns:1fr;gap:6px}.kpia-card{min-height:auto}}
    .kpia-note{font-size:.9em;color:var(--gray700);margin-top:1.2rem}.kpia-faq article{padding:24px 0;border-bottom:1px solid var(--line)}.kpia-faq h3{margin:0 0 10px}.kpia-faq p{margin:0;line-height:1.8}.track-row>div{min-width:0;overflow-wrap:anywhere}.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}.kpia-jump{display:flex;flex-wrap:wrap;gap:12px 24px;padding:20px 0;line-height:1.6}.kpia-jump a{text-underline-offset:4px}.kpia-meta{color:var(--gray700);margin:1rem 0}
+    @media (max-width: 640px) {
+      .page-hero.kpia-hero { padding: 48px 0 32px; text-align: left; }
+      .kpia-hero > .wrap, [data-page-layout-section="kpia-navigation"] { box-sizing: border-box; width: 100%; padding-inline: 24px; }
+      .kpia-hero .kicker { font-size: 13px; letter-spacing: .12em; line-height: 1.5; }
+      .page-hero.kpia-hero h1 { font-size: clamp(29px, 7.5vw, 38px); line-height: 1.32; letter-spacing: 0; margin: 12px 0 16px; }
+      .kpia-hero > .wrap > p:not(.kicker) { margin-inline: 0; font-size: 19px; line-height: 1.75; }
+      .page-hero.kpia-hero .hero-actions { display: grid; gap: 12px; margin-top: 22px; }
+      .kpia-hero .hero-actions .btn { width: 100%; box-sizing: border-box; text-align: center; }
+      .kpia-jump { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; padding-block: 16px; }
+      .kpia-jump a { display: flex; align-items: center; min-height: 44px; font-size: 18px; line-height: 1.4; }
+    }
   </style>
   <link id="hana-layout-css" rel="stylesheet" href="/assets/runtime-layout.css" />
 </head>
 <body>
   <nav class="site-nav" aria-label="主要導覽"><a class="logo" href="/">HANA SCENT ARTIST</a><div class="nav-links"></div><div class="mobile-note">MENU</div></nav>
 
-  <header class="page-hero"><div class="wrap"><p class="kicker">KOREA PERFUMER INSTRUCTOR ASSOCIATION</p><h1>KPIA 韓國專業調香師證書課程</h1><p>由 Hana 沈秉儀授課，從聞香、辨識香型到設計配方，逐步建立能獨立練習的調香方法。結課後也提供輔導資源，讓你把課堂所學用在自己的作品裡。</p><div class="hero-actions"><a class="btn primary" href="https://reservation.hanascent.com/">查看課程與報名</a><a class="btn" href="/kpia/#curriculum">了解課程大綱</a></div></div></header>
+  <header class="page-hero kpia-hero"><div class="wrap"><p class="kicker">KOREA PERFUMER INSTRUCTOR ASSOCIATION</p><h1>KPIA 韓國專業調香師證書課程</h1><p>由 Hana 沈秉儀授課，從聞香、辨識香型到設計配方，逐步建立能獨立練習的調香方法。結課後也提供輔導資源，讓你把課堂所學用在自己的作品裡。</p><div class="hero-actions"><a class="btn primary" href="https://reservation.hanascent.com/">查看課程與報名</a><a class="btn" href="/kpia/#curriculum">了解課程大綱</a></div></div></header>
 
     <main>
     <div class="wrap" data-page-layout-section="kpia-navigation"><nav class="kpia-jump" aria-label="KPIA 課程內容"><a href="/kpia/#overview">認識 KPIA</a><a href="/kpia/#curriculum">課程大綱</a><a href="/kpia/#after-class">課後輔導</a><a href="/kpia/#instructor">講師與教學紀錄</a><a href="/kpia/#enrollment">費用與報名</a><a href="/kpia/#faq">常見問題</a></nav><p class="kpia-meta">課程資訊更新：<time datetime="2026-12-04">2026年12月4日</time></p></div>
