@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hana-student-organ-ifra-20261223a';
+const CACHE_NAME = 'hana-student-organ-ifra-20261223b';
 const APP_ASSETS = [
   './',
   './index.html',
@@ -6,7 +6,7 @@ const APP_ASSETS = [
   './config.js',
   './formula.css?v=20261102b',
   './formula-engine.js?v=20261223a',
-  './formula-ui.js?v=20261102b',
+  './formula-ui.js?v=20261223b',
   './safety-data.js?v=20261223a'
 ];
 

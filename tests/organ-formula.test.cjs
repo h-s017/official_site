@@ -172,3 +172,14 @@ test('master references restrict only identified monomers, including OTNE CAS gr
   assert.equal(calc([row(hedione.id)],{},records).rows[0].safety.level,'review');
   assert.equal(calc([row(hedione.id)],{},records).rows[0].safety.limit,null);
 });
+
+test('CW material details display all three category limits, document status and unknowns from the original master rows',()=>{
+  const c=vm.createContext({HanaFormula:E,window:{HFUGUE_SAFETY_DATA:source},esc:x=>String(x)});
+  vm.runInContext(fs.readFileSync('organ/formula-ui.js','utf8'),c);
+  const html=c.materialSafetyFields(materials.find(m=>m.id==='1001'));
+  for(const v of ['Cat.4','11.049%','Cat.9','22.099%','Cat.10B','77.346%','已有主資料','w/w%'])assert.ok(html.includes(v),v);
+  const missing=c.materialSafetyFields(materials.find(m=>m.id==='1015'));assert.match(missing,/MSDS 文件缺件/);
+  const review=c.materialSafetyFields(materials.find(m=>m.id==='1014'));assert.match(review,/IFRA 文件待複核/);assert.match(review,/資料不足／待複核/);
+  const partial=c.materialSafetyFields(materials.find(m=>m.id==='1074'));assert.match(partial,/Cat.10B[^]*資料不足／待複核/);
+  const wrong=c.materialSafetyFields({...materials[0],en:'Wrong name'});assert.match(wrong,/身分不一致/);assert.doesNotMatch(wrong,/11.049%/);
+});

@@ -2,7 +2,24 @@ function isCWMaterial(material) {
   return Object.hasOwn(window.HFUGUE_SAFETY_DATA.materialNames, String(material.id));
 }
 function materialSafetyFields(material) {
-  if (isCWMaterial(material)) return '<div class="fg full safety-note">CW KPIA 原料識別與 51st 上限依內建資料保留；聞香筆記可自行編輯。</div>';
+  if (isCWMaterial(material)) {
+    const source=window.HFUGUE_SAFETY_DATA;
+    const expected=source.materialNames[String(material.id)];
+    const row=source.rows.find(r=>String(r[0])===String(material.id));
+    if(!row||material.kind!=='香基'||material.en!==expected)return '<div class="fg full safety-note">香基身分不一致，IFRA 資料待複核。</div>';
+    const docs={ready:'已有主資料／文件紀錄',missing:'MSDS 文件缺件，待複核',review:'IFRA 文件待複核'}[row[5]]||'文件狀態待複核';
+    const categories={cat4:1,cat9:2,cat10b:3};
+    const details=Object.entries(HanaFormula.categories).map(([key,label])=>{
+      const value=row[categories[key]];
+      return `<div><strong>${esc(label)}</strong>：${Number.isFinite(value)?esc(HanaFormula.fmt(value))+'%':'資料不足／待複核'}</div>`;
+    }).join('');
+    return `<div class="fg full safety-fields"><strong>香基｜IFRA 第51次修訂資料</strong>
+      ${details}
+      <div class="safety-note">文件狀態：${esc(docs)}；主資料查核：${esc(source.provenance?.reviewed||'待確認')}</div>
+      <div class="safety-note">以上為該 CW 香基於最終成品中的重量百分比（w/w%）上限，並非稀釋液或香精配方比例。僅供原料初篩；須核對供應商最新文件與完整配方中的受限成分。數值未知、缺件或待查核不視為合規。</div>
+      <div class="safety-note">來源：${esc(source.source||'My Organ 主資料')}；原料識別與限量由 My Organ 同步。聞香筆記可自行編輯。</div>
+    </div>`;
+  }
   const s = material.ifraSafety || {};
   return `<div class="fg full safety-fields"><strong>自行新增原料｜IFRA 資料</strong>
     <label for="d_safety_status">檢核設定</label><select id="d_safety_status"><option value="missing">尚無文件／待複核</option><option value="numeric" ${s.status==='numeric'?'selected':''}>依文件填入數值上限</option><option value="prohibited" ${s.status==='prohibited'?'selected':''}>禁止使用</option></select>
