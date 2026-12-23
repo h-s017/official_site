@@ -19,7 +19,14 @@
     if (value > 0 && value < Math.pow(10, -digits)) return value.toExponential(2);
     return String(Number(value.toFixed(digits)));
   }
-  function materialKey(material) {
+  function masterMolecule(material,source) {
+    if(material.kind!=='單體'||(material.type||[]).some(t=>t==='香基'||t==='精油'))return null;
+    const cas=String(material.cas||'').trim();
+    return source?.singleMolecules?.find(r=>r.cas===cas||(r.relatedCas||[]).includes(cas))||null;
+  }
+  function materialKey(material,source) {
+    const reference=masterMolecule(material,source);
+    if(reference)return 'cas:'+reference.cas;
     // The same monomer in several records/dilutions must be checked together.
     return material.kind === '單體' && material.cas?.trim()
       ? 'cas:' + material.cas.trim() : 'id:' + String(material.id);
@@ -34,6 +41,13 @@
     }
     const manual = material.ifraSafety || {};
     if (manual.status === 'prohibited') return {limit:0, docs:'ready', source:manual.source || '學員標記禁用', amendment:manual.amendment || ''};
+    const reference=masterMolecule(material,source);
+    const documentedManual=manual.status==='numeric'&&manual.source?.trim()&&manual.amendment==='51st'?percent(manual[category]):null;
+    if(reference){
+      const masterLimit=reference.limits?.[category];
+      const known=[masterLimit,documentedManual].filter(n=>typeof n==='number'&&Number.isFinite(n));
+      return {limit:known.length?Math.min(...known):null,docs:'review',source:'My Organ / IFRA 51st；供應商批次與完整成品仍待複核',amendment:'51st'};
+    }
     const limit = percent(manual[category]);
     if (manual.status !== 'numeric' || limit === null || !manual.source?.trim() || manual.amendment !== '51st') {
       return {reason:'請補此類別的 IFRA 51st 上限與文件來源'};
@@ -93,7 +107,7 @@
     if (valid && !feasible) errors.push('稀釋液需秤總量超過成品重量：請提高原料稀釋濃度，或降低目標原料濃度');
     const groups = new Map();
     activeRows.filter(r => r.material && r.finishedPercent > 0).forEach(row => {
-      const key = materialKey(row.material);
+      const key = materialKey(row.material,source);
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(row);
     });

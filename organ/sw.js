@@ -1,13 +1,13 @@
-const CACHE_NAME = 'hana-student-organ-ifra-20261102b';
+const CACHE_NAME = 'hana-student-organ-ifra-20261223a';
 const APP_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './config.js',
   './formula.css?v=20261102b',
-  './formula-engine.js?v=20261102b',
+  './formula-engine.js?v=20261223a',
   './formula-ui.js?v=20261102b',
-  './safety-data.js?v=20261102b'
+  './safety-data.js?v=20261223a'
 ];
 
 self.addEventListener('install', event => {

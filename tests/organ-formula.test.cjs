@@ -133,3 +133,42 @@ test('import preserves explicit zeros and low concentrations instead of substitu
   assert.equal(imported.perfumeCapacity,'0');assert.equal(imported.perfumeConcentration,'0.1%');
   assert.equal(imported.rows[0].amount,'0');assert.equal(imported.rows[0].concentration,'1%');
 });
+
+test('Vol.2 textbook: exactly 10 added to the 80 original CW materials, safely and idempotently',()=>{
+  const html=fs.readFileSync('organ/index.html','utf8');
+  const app=html.match(/<script>\s*const SUBMIT_FALLBACK[\s\S]*?<\/script>/)[0].replace(/^<script>/,'').replace(/<\/script>$/,'').replace('\ninit();','');
+  const store=new Map(),c=vm.createContext({window:{HFUGUE_SAFETY_DATA:source},HanaFormula:E,localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)}});
+  vm.runInContext(app,c);
+  vm.runInContext('loadDb()',c);
+  let db=JSON.parse(vm.runInContext('JSON.stringify(db)',c));
+  assert.equal(db.length,90);assert.equal(db.filter(m=>m.kind==='單體').length,10);
+  for(const r of source.teachingMolecules){
+    const m=db.find(x=>x.cas===r.cas);assert.ok(m&&m.inci&&m.en&&m.cn&&m.kind==='單體');
+    assert.ok(vm.runInContext('materialOptions("")',c).includes('value="'+m.id+'"'));
+    assert.ok(vm.runInContext('teachingFields(db.find(m=>m.cas==='+JSON.stringify(r.cas)+'))',c).includes(r.roles));
+  }
+  vm.runInContext(`localStorage.setItem(DB_KEY,JSON.stringify([
+     {id:3101,en:'My custom material',cn:'自訂原料',kind:'單體',cas:'custom',personal:'KEEP',advisors:[]},
+     {id:1085,en:'PEA',cn:'苯乙醇',kind:'單體',cas:'60-12-8',personal:'MY NOTE',note:[],type:[],advisors:[{name:'student',text:'keep'}]}
+  ])); localStorage.setItem(FORMULA_KEY,JSON.stringify({activeFormulaId:'x',formulas:[{id:'x',rows:[{materialId:3101},{materialId:1085}]}]}));loadDb();`,c);
+  db=JSON.parse(vm.runInContext('JSON.stringify(db)',c));
+  assert.equal(db.length,91);assert.equal(new Set(db.map(m=>String(m.id))).size,91);
+  assert.equal(db.find(m=>m.id===3101).personal,'KEEP');assert.equal(db.find(m=>m.id===1085).personal,'MY NOTE');
+  assert.equal(db.filter(m=>m.cas==='60-12-8').length,1);
+  assert.equal(db.find(m=>m.id===1085).advisors[0].text,'keep');
+  assert.deepEqual(JSON.parse(vm.runInContext('localStorage.getItem(FORMULA_KEY)',c)).formulas[0].rows,[{materialId:3101},{materialId:1085}]);
+  vm.runInContext('loadDb()',c);assert.equal(vm.runInContext('db.length',c),91);
+});
+test('master references restrict only identified monomers, including OTNE CAS group; unknown or unverified remain review',()=>{
+  const records=source.teachingMolecules.map(t=>{const m=source.singleMolecules.find(r=>r.cas===t.cas);return {...m,id:t.studentId,kind:'單體'}});
+  const cash=records.find(m=>m.cas==='33704-61-9'),iso=records.find(m=>m.cas==='54464-57-2'),other={...iso,id:7000,cas:'68155-66-8'};
+  assert.equal(calc([row(cash.id)],{},records).rows[0].safety.level,'over');
+  assert.equal(calc([row(cash.id)],{perfumeConcentration:'1%'},records).rows[0].safety.level,'review');
+  assert.equal(calc([row(cash.id)],{perfumeConcentration:'1%',productCategory:'cat9'},records).rows[0].safety.limit,.13);
+  const result=calc([row(iso.id),row(other.id)],{perfumeConcentration:'21%'},[...records,other]);
+  assert.equal(result.summary.over,1);assert.equal(result.rows[0].safety.combinedRows,2);
+  assert.equal(calc([row(iso.id)],{perfumeConcentration:'5%'},[{...iso,kind:'香基'}]).rows[0].safety.limit,null);
+  const hedione=records.find(m=>m.en==='Hedione');
+  assert.equal(calc([row(hedione.id)],{},records).rows[0].safety.level,'review');
+  assert.equal(calc([row(hedione.id)],{},records).rows[0].safety.limit,null);
+});
