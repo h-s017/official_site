@@ -13,9 +13,16 @@
   <link rel="stylesheet" href="/assets/style.css">
   <link rel="stylesheet" href="/assets/runtime-layout.css">
   <style>
-    .guide{max-width:790px;padding-block:clamp(28px,6vw,72px);font-family:"Noto Serif TC","Source Han Serif TC","Songti TC",serif;font-size:20px;line-height:1.8}
+    .guide{box-sizing:border-box;width:100%;max-width:790px;margin-inline:auto;padding-inline:clamp(22px,5vw,40px);padding-block:clamp(28px,6vw,72px);font-family:"Noto Serif TC","Source Han Serif TC","Songti TC",serif;font-size:20px;line-height:1.8}
     .guide p,.guide table{font:inherit}
-    .guide h2{margin-top:1.8em}
+    .guide nav,.guide .byline{font-size:18px;color:#555}
+    .guide h1{font-size:clamp(30px,5vw,46px);line-height:1.3;letter-spacing:0;margin:24px 0 8px}
+    .guide .subtitle{font-size:clamp(19px,3vw,24px);margin:0 0 12px}
+    .guide .byline{margin:0 0 26px;padding-bottom:18px;border-bottom:1px solid #dedede}
+    .guide article>p{margin-block:0 1em}
+    .guide h2{font-size:clamp(23px,3.5vw,30px);line-height:1.4;margin:1.6em 0 .55em}
+    .guide table{margin:1em 0 1.4em;table-layout:fixed}
+    .guide th:first-child{width:38%}
     .guide table{width:100%;border-collapse:collapse}
     .guide caption{text-align:left;font-weight:700}
     .guide th,.guide td{border-bottom:1px solid #dedede;padding:.5em;text-align:left;vertical-align:top}
@@ -24,13 +31,14 @@
   </style>
 </head>
 <body>
-<main class="wrap guide">
+<main class="guide">
   <nav aria-label="文章路徑"><a href="/journal/">氣味誌</a> ／ <a href="/projects/scent-creation/">氣味創作</a></nav>
   <article>
-    <h1>什麼是調香？從聞香、試配到評樣的入門指南</h1>
-    <p>在台灣學習專業調香，可以從聞香紀錄、香材比較與基礎試配開始。想練習氣味結構，可先看<a href="/courses/">HANA 的調香課程總覽</a>。想了解協會培訓與調香證書，可查閱<a href="/kpia/">KPIA 課綱與評量方式</a>。</p>
-    <p>HANA SCENT ARTIST 編輯</p>
-    <p><strong>調香是依照創作目標，把不同氣味材料組合起來，再透過聞香、比較與修正，讓成品更接近想表達的氣味。</strong> 初學可以從兩種材料開始。先聞清楚它們各自的特徵，再觀察一起聞時，哪些線索留下、哪些被蓋過。</p>
+    <h1>什麼是調香？</h1>
+    <p class="subtitle">從聞香、試配到評樣的入門指南</p>
+    <p class="byline">HANA SCENT ARTIST 編輯</p>
+    <p>調香是依照創作目標，把不同氣味材料組合起來，再透過聞香、比較與修正，讓成品更接近想表達的氣味。</p>
+    <p>初學可以從兩種材料開始。先聞清楚各自的特徵，再觀察一起聞時，哪些線索留下、哪些被蓋過。</p>
     <h2>先把想做的氣味寫成一句話</h2>
     <p>「我想做木質香」可以當起點，但評樣時很難用它判斷哪個版本更接近目標。可以把它寫得具體一點：「我想讓乾木感清楚，並留一點濕葉的氣息。」這樣再聞時，就有兩個可以比較的線索。</p>
     <h2>用兩張試香紙做第一次比較</h2>
@@ -47,6 +55,9 @@
       </tbody>
     </table>
     <p>實際結果依材料與聞香條件而異。如果第一次很難分辨，先保留原來的位置作對照，下一輪只改一項。等你要進入實際試配時，再記下材料、用量和版本，讓同一個判斷可以重新驗證。</p>
+    <h2>參考來源與練習說明</h2>
+    <p>法國香水教育機構 ISIPCA 的公開課綱將香材的嗅覺評估、和弦配方列入配方創作訓練。本文的兩張試香紙與十分鐘觀察，是 HANA 編輯設計的入門示例。表格用來示範如何記錄觀察，兩張紙並排的結果仍需透過實際試配驗證。</p>
+    <p><a href="https://www.isipca.fr/en/formations/perfume/fragrance-expertise-formulation-applications" lang="en">ISIPCA — Fragrance Expertise Formulation &amp; Applications</a>（參閱 Creating the Formula）</p>
     <h2>想在台灣學調香，可以從哪裡開始？</h2>
     <p>想先探索自己喜歡的氣味，可以從調香體驗開始。想練習香材辨識、氣味描述與配方結構，可以看<a href="/overture-series/">氣味藝術序曲</a>。若已在比較 KPIA 的學習路徑與證書資訊，可以進一步讀<a href="/kpia/">KPIA 課綱</a>。</p>
     <p><a href="/courses/">查看調香課程總覽</a> · <a href="/journal/kpia-scent-notebook/">延伸閱讀：聞香筆記怎麼寫</a></p>
