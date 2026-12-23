@@ -13,7 +13,7 @@
       .nav-dropdown-menu .nav-subitem{padding-left:34px!important;}
        .nav-dropdown-menu .nav-subitem strong{font-weight:500;}
       .site-nav .nav-dropdown-menu a.nav-subitem{display:grid!important;grid-template-columns:max-content minmax(0,1fr);column-gap:.7em;align-items:baseline;}
-      .site-nav .nav-dropdown-menu .nav-vol{width:4ch;white-space:nowrap;}
+      .site-nav .nav-dropdown-menu .nav-vol{width:5.5ch;white-space:nowrap;}
       .nav-vol,.nav-vol .en-text,.nav-vol .tc-number{font-family:"Noto Serif TC","Source Han Serif TC","Source Han Serif","Songti TC",serif!important;font-style:normal!important;letter-spacing:inherit!important;}
       /* Course title goes to the overview; separate arrow controls the submenu. */
       .site-nav .nav-links .nav-dropdown>.nav-course-main{display:inline-flex!important;align-items:center!important;flex:0 0 auto;height:34px!important;padding:0!important;margin:0!important;border-bottom:1px solid transparent!important;text-decoration:none!important;font-size:inherit!important;line-height:1!important;color:#111!important;white-space:nowrap!important;}
