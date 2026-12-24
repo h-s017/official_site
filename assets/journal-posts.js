@@ -35,7 +35,7 @@
     return match && directionLabels[match[1]] ? match[1] : 'olfactory-culture';
   };
 
-  const postUrl = (post) => `/blog.html?slug=${encodeURIComponent(post.slug || '')}`;
+  const postUrl = (post) => window.HANA_JOURNAL_URL ? window.HANA_JOURNAL_URL(post.slug) : `/blog.html?slug=${encodeURIComponent(post.slug || '')}`;
 
   const snapshot = document.getElementById('journal-snapshot-data');
   if (snapshot) document.querySelectorAll('main time[datetime]').forEach(time => { time.textContent = formatDate(time.dateTime); });

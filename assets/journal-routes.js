@@ -1,0 +1,4 @@
+(() => {
+  const routes = new Map([["fragrance-wheel", "/journal/fragrance-wheel/"], ["kpia大韓調香師證書課程", "/journal/kpia-teaching-journey/"], ["await", "/journal/await/"], ["1821", "/journal/1821/"], ["log006-isoesuper", "/journal/log006-isoesuper/"], ["july-scent", "/journal/july-scent/"], ["ciyu-001", "/journal/ciyu-001/"], ["hana-scent-artist-space", "/journal/hana-scent-artist-space/"], ["olfactory-vulgarity-or-artistry", "/journal/olfactory-vulgarity-or-artistry/"], ["blooming-tears", "/journal/blooming-tears/"], ["scent-branding-system", "/journal/scent-branding-system/"], ["prousteffect-fragranceexperience", "/journal/prousteffect-fragranceexperience/"], ["taipei-corporate-fragrance-workshop", "/journal/taipei-corporate-fragrance-workshop/"]]);
+  window.HANA_JOURNAL_URL = slug => routes.get(slug) || `/blog.html?slug=${encodeURIComponent(slug || "")}`;
+})();
