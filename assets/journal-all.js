@@ -36,7 +36,7 @@
       return;
     }
     root.innerHTML = posts.map(post => {
-      const url = `/blog.html?slug=${encodeURIComponent(post.slug || '')}`;
+      const url = window.HANA_JOURNAL_URL ? window.HANA_JOURNAL_URL(post.slug) : `/blog.html?slug=${encodeURIComponent(post.slug || '')}`;
       const image = post.cover_url ? `<a href="${url}" aria-label="閱讀 ${esc(post.title || '')}"><img src="${esc(post.cover_url)}" alt="" width="150" height="150" decoding="async" loading="lazy"></a>` : '';
       const direction = labels[getDirection(post.body)];
       const date = formatDate(post.published_at);
