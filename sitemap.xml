@@ -42,7 +42,7 @@
   </url>
   <url>
     <loc>https://hanascent.com/kpia/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
@@ -64,6 +64,9 @@
     <loc>https://hanascent.com/pif/</loc>
     <lastmod>2026-09-17</lastmod>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://hanascent.com/corporate-workshops/</loc>
   </url>
   <url>
     <loc>https://hanascent.com/business/</loc>
@@ -104,11 +107,6 @@
     <loc>https://hanascent.com/shop/</loc>
     <lastmod>2026-09-15</lastmod>
     <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://hanascent.com/student-tools/</loc>
-    <lastmod>2026-09-15</lastmod>
-    <priority>0.4</priority>
   </url>
   <url>
     <loc>https://hanascent.com/visit.html</loc>
