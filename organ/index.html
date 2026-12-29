@@ -51,10 +51,10 @@
   <div class="grid" id="materialGrid"></div>
 </section>
 <section class="panel" id="panel-formula">
-  <div class="toolbar-head"><div><div class="section-title">調香配方表</div><div class="section-sub">可建立多支香水配方；每支配方會各自保存作品名稱、設計敘述與原料列。</div></div><button class="btn" onclick="addFormulaRow()">＋ 新增一列</button></div>
+  <div class="toolbar-head"><div><div class="section-title">調香配方表</div><div class="section-sub">可建立多支香水配方；每支配方會各自保存作品名稱、設計敘述與原料列。</div></div><div class="formula-manager-left"><button class="btn" onclick="openNewMaterial(true)">＋ 新增原料並加入配方</button><button class="btn" onclick="addFormulaRow()">＋ 新增一列</button></div></div>
   <div class="formula-manager">
     <div class="formula-manager-left"><label for="formulaSelector">目前配方</label><select id="formulaSelector" onchange="selectFormula(this.value)"></select><span class="formula-count" id="formulaCount">0 支配方</span></div>
-    <div class="formula-manager-left"><button class="btn" onclick="duplicateFormula()">複製目前配方</button></div>
+    <div class="formula-manager-left"><button class="btn" onclick="newFormula()">＋ 新增配方</button><button class="btn" onclick="duplicateFormula()">複製目前配方</button><button class="btn" onclick="deleteCurrentFormula()">刪除目前配方</button></div>
   </div>
   <div class="recipe-card">
     <div class="recipe-top">
@@ -83,7 +83,7 @@
 <script src="config.js"></script>
 <script src="safety-data.js?v=20261223a"></script>
 <script src="formula-engine.js?v=20261223a"></script>
-<script src="formula-ui.js?v=20261223b"></script>
+<script src="formula-ui.js?v=20261229a"></script>
 <script>
 const SUBMIT_FALLBACK='https://script.google.com/macros/s/AKfycbyue9QbgwV5xQQljLo6LiSzfP_rXsHL2mia72_WACBN89LA1X1sTDrYTG1WpAcQ5mooCg/exec';
 const BASES_80=[
@@ -175,6 +175,7 @@ const DB_KEY='hana-student-organ-kpia80-v1';
 const FORMULA_KEY='hana-student-organ-formulas-v1';
 const LEGACY_FORMULA_KEY='hana-student-organ-formula-v1';
 let db=[]; let activeNote=''; let activeKind=''; let currentId=null;
+let pendingMaterial=null; let pendingAddToFormula=false;
 function cleanLabel(s){return String(s??'').replace(new RegExp('k'+'p'+'i'+'a\\s*香基','gi'),'香基').replace(new RegExp('k'+'p'+'i'+'a','gi'),'香基');}
 function normalizeItem(x){x.en=cleanLabel(x.en);x.cn=cleanLabel(x.cn);x.type=(x.type||[]).map(cleanLabel);x.alias=(x.alias||[]).map(cleanLabel);x.ifra=cleanLabel(x.ifra);x.personal=cleanLabel(x.personal);if(!['單體','精油','香基'].includes(x.kind)){x.kind=(x.type||[]).includes('香基')?'香基':((x.type||[]).includes('精油')?'精油':'單體');}if(x.kind==='香基'&&!x.type.includes('香基'))x.type.unshift('香基');if(x.kind==='精油'&&!x.type.includes('精油'))x.type.unshift('精油');if(x.kind==='單體')x.type=x.type.filter(t=>t!=='香基'&&t!=='精油');x.advisors=x.advisors||[];return x;}
 function itemKey(x){return (x.en||'').toLowerCase()+'|'+(x.cn||'');}
@@ -192,8 +193,23 @@ function teachingReference(material){
   const cas=String(material.cas||'').trim();
   return teachingRecords().find(r=>r.cas===cas||(r.relatedCas||[]).includes(cas))||null;
 }
+function referencedMaterialIds(){
+  const ids=new Set();
+  const addRows=list=>{if(Array.isArray(list))list.forEach(r=>{if(r?.materialId)ids.add(String(r.materialId));});};
+  formulas.forEach(f=>addRows(f.rows));addRows(rows);
+  try{
+    const stored=JSON.parse(localStorage.getItem(FORMULA_KEY)||'null');
+    if(Array.isArray(stored?.formulas))stored.formulas.forEach(f=>addRows(f.rows));
+    const legacy=JSON.parse(localStorage.getItem(LEGACY_FORMULA_KEY)||'null');
+    if(!stored?.formulas?.length)addRows(legacy?.rows);
+  }catch(e){}
+  return ids;
+}
+function nextMaterialId(){
+  return Math.max(1080,...db.map(m=>Number(m.id)||0),...Array.from(referencedMaterialIds(),id=>Number(id)||0))+1;
+}
 function mergeTeachingMaterials(materials){
-  const used=new Set(materials.map(m=>String(m.id)));
+  const used=new Set([...materials.map(m=>String(m.id)),...referencedMaterialIds()]);
   for(const r of teachingRecords()){
     const matches=materials.filter(m=>m.kind==='單體'&&String(m.cas||'').trim()===r.cas);
     if(matches.length){
@@ -277,8 +293,9 @@ function setKindFilter(btn){const was=btn.classList.contains('active');document.
 function sortMaterials(){renderLibrary();}
 function renderLibrary(){populateScentFilter();const q=(document.getElementById('searchInput')?.value||'').trim().toLowerCase();const sf=document.getElementById('scentFilter')?.value||'';let arr=sortedMaterials().filter(m=>{const types=(m.type||[]).map(cleanLabel);const hay=[m.en,m.cn,m.cas,m.inci,types.join(' '),(m.note||[]).join(' '),(m.alias||[]).join(' ')].join(' ').toLowerCase();return (!q||hay.includes(q))&&(!activeNote||(m.note||[]).includes(activeNote))&&(!activeKind||(activeKind==='教材單體'?!!teachingReference(m):m.kind===activeKind))&&(!sf||types.includes(sf));});document.getElementById('countBadge').textContent=`${db.length} 種原料`;document.getElementById('materialGrid').innerHTML=arr.map(m=>`<div class="card"><div class="type">${esc(m.kind)}</div><div class="en">${esc(m.en)}</div><div class="cn">${esc(m.cn)}</div><div class="meta">${(m.note||[]).map(n=>`<span class="tag note">${esc(n)}</span>`).join('')}${(m.type||[]).slice(0,3).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div><div class="card-actions"><button class="mini" onclick="openDrawer(${m.id})">查看／編輯</button><button class="mini" onclick="addFormulaRow(${m.id});switchTabDirect('formula')">加入配方</button></div></div>`).join('')||'<div class="muted">沒有符合的原料</div>';}
 function switchTabDirect(id){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.getElementById('panel-'+id).classList.add('active');document.querySelector(`.tab[onclick*="${id}"]`)?.classList.add('active');renderFormula();}
-function openDrawer(id){currentId=id;const m=db.find(x=>x.id===id);if(!m)return;document.getElementById('drawerTitle').textContent=m.en;document.getElementById('drawerSub').textContent=m.cn||'';document.getElementById('drawerContent').innerHTML=drawerHtml(m);document.getElementById('drawerBg').classList.add('open');}
-function closeDrawer(){document.getElementById('drawerBg').classList.remove('open');currentId=null;}
+function drawerMaterial(){return pendingMaterial||db.find(x=>String(x.id)===String(currentId));}
+function openDrawer(id){currentId=id;const m=drawerMaterial();if(!m)return;document.getElementById('drawerTitle').textContent=m.en;document.getElementById('drawerSub').textContent=m.cn||'';document.getElementById('drawerContent').innerHTML=drawerHtml(m);document.getElementById('drawerBg').classList.add('open');}
+function closeDrawer(){document.getElementById('drawerBg').classList.remove('open');currentId=null;pendingMaterial=null;pendingAddToFormula=false;}
 function drawerBackdrop(e){if(e.target.id==='drawerBg')closeDrawer();}
 function scentChoices(){const preset=['Citrus','Fresh','Green','Floral','White Floral','Fruity','Woody','Amber','Musky','Animal','Animalic','Marine','Herbal','Aromatic','Spicy','Balsamic','Aldehydic','Powdery','Leathery','Gourmand','Tobacco','Tea','Resinous','Mossy','Dry'];const existing=db.flatMap(m=>(m.type||[])).map(cleanLabel).filter(t=>t&&t!=='香基'&&t!=='精油');return [...new Set([...preset,...existing])].sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'}));}
 function selectOptions(list,selected=[]){const sel=selected.map(cleanLabel).filter(Boolean);return list.map(v=>`<option value="${esc(v)}" ${sel.includes(v)?'selected':''}>${esc(v)}</option>`).join('');}
@@ -287,13 +304,30 @@ function choiceSummary(selected=[],fallback='選項'){const vals=(selected||[]).
 function updateChoiceSummary(selectEl,fallback='選項'){const vals=[...(selectEl?.selectedOptions||[])].map(o=>cleanLabel(o.value)).filter(Boolean);const span=selectEl?.closest('.choice-collapse')?.querySelector('summary span');if(span)span.textContent=vals.length?'已選：'+vals.join(' / '):'點開選擇'+fallback;}
 function noteSelectHtml(selected=[]){return `<details class="choice-collapse"><summary><span>${esc(choiceSummary(selected,'前中後調'))}</span></summary><select class="choice-select" id="d_note_select" multiple size="3" onchange="updateChoiceSummary(this,'前中後調')">${selectOptions(['Top','Middle','Base'],selected)}</select><div class="choice-hint">可複選：電腦按 Ctrl / Cmd 點選；手機可直接在選單中勾選。</div></details>`;}
 function scentSelectHtml(selected=[]){const cleanSel=selected.map(cleanLabel).filter(t=>t&&t!=='香基'&&t!=='精油');return `<details class="choice-collapse"><summary><span>${esc(choiceSummary(cleanSel,'香調分類'))}</span></summary><select class="choice-select" id="d_type_select" multiple size="7" onchange="updateChoiceSummary(this,'香調分類')">${selectOptions(scentChoices(),cleanSel)}</select><input class="choice-other" id="d_type_other" placeholder="其他香調，可用逗號分隔，例如 Tea, Resinous"><div class="choice-hint">可複選；單體／精油／香基由「類型」欄位自動處理，不用在香調重複選。</div></details>`;}
-function drawerHtml(m){return `<div class="form-grid"><div class="fg"><label>英文名稱</label><input id="d_en" ${isCWMaterial(m)?'readonly':''} value="${esc(m.en)}"></div><div class="fg"><label>中文名稱</label><input id="d_cn" ${isCWMaterial(m)?'readonly':''} value="${esc(m.cn)}"></div><div class="fg"><label>類型</label><select id="d_kind" ${isCWMaterial(m)?'disabled':''}><option ${m.kind==='單體'?'selected':''}>單體</option><option ${m.kind==='精油'?'selected':''}>精油</option><option ${m.kind==='香基'?'selected':''}>香基</option></select></div><div class="fg full"><label>前中後調</label>${noteSelectHtml(m.note||[])}</div><div class="fg full"><label>香調分類</label>${scentSelectHtml(m.type||[])}</div><div class="fg"><label>CAS</label><input id="d_cas" value="${esc(m.cas)}"></div><div class="fg full"><label>INCI</label><input id="d_inci" value="${esc(m.inci)}"></div><div class="fg full"><label>IFRA / 合規備註</label><textarea id="d_ifra">${esc(m.ifra)}</textarea></div>${teachingFields(m)}${materialSafetyFields(m)}<div class="fg full"><label>我的聞香感受</label><textarea id="d_personal">${esc(m.personal)}</textarea></div><div class="fg full"><label>建議記錄</label><div id="advisorList">${renderAdvisors(m)}</div><button class="btn" onclick="addAdvisor()">＋ 新增建議者</button></div></div><div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn dark" onclick="saveDrawer()">儲存原料</button><button class="btn danger" onclick="deleteMaterial()">刪除原料</button></div>`;}
+function drawerHtml(m){return `<div class="form-grid"><div class="fg"><label>英文名稱</label><input id="d_en" ${isCWMaterial(m)?'readonly':''} value="${esc(m.en)}"></div><div class="fg"><label>中文名稱</label><input id="d_cn" ${isCWMaterial(m)?'readonly':''} value="${esc(m.cn)}"></div><div class="fg"><label>類型</label><select id="d_kind" ${isCWMaterial(m)?'disabled':''}><option ${m.kind==='單體'?'selected':''}>單體</option><option ${m.kind==='精油'?'selected':''}>精油</option><option ${m.kind==='香基'?'selected':''}>香基</option></select></div><div class="fg full"><label>前中後調</label>${noteSelectHtml(m.note||[])}</div><div class="fg full"><label>香調分類</label>${scentSelectHtml(m.type||[])}</div><div class="fg"><label>CAS</label><input id="d_cas" value="${esc(m.cas)}"></div><div class="fg full"><label>INCI</label><input id="d_inci" value="${esc(m.inci)}"></div><div class="fg full"><label>IFRA / 合規備註</label><textarea id="d_ifra">${esc(m.ifra)}</textarea></div>${teachingFields(m)}${materialSafetyFields(m)}<div class="fg full"><label>我的聞香感受</label><textarea id="d_personal">${esc(m.personal)}</textarea></div><div class="fg full"><label>建議記錄</label><div id="advisorList">${renderAdvisors(m)}</div><button class="btn" onclick="addAdvisor()">＋ 新增建議者</button></div></div><div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn dark" onclick="saveDrawer()">${pendingMaterial&&pendingAddToFormula?'儲存並加入配方':'儲存原料'}</button>${pendingMaterial?'':'<button class="btn danger" onclick="deleteMaterial()">刪除原料</button>'}</div>`;}
 function renderAdvisors(m){return (m.advisors||[]).map((a,i)=>`<div class="advisor"><div class="advisor-head"><input data-adv-name="${i}" value="${esc(a.name)}" placeholder="建議者姓名"><button class="mini" onclick="removeAdvisor(${i})">刪除</button></div><textarea data-adv-text="${i}" placeholder="填入建議內容…">${esc(a.text)}</textarea></div>`).join('')||'<div class="muted">尚無建議記錄</div>';}
-function saveDrawer(){const m=db.find(x=>x.id===currentId);if(!m||!saveMaterialSafety(m))return;const selectedTypes=selectedValues('d_type_select');const otherTypes=(document.getElementById('d_type_other')?.value||'').split(',').map(x=>cleanLabel(x.trim())).filter(Boolean);Object.assign(m,{en:cleanLabel(d_en.value.trim()),cn:cleanLabel(d_cn.value.trim()),kind:d_kind.value,note:selectedValues('d_note_select'),type:[...new Set([...selectedTypes,...otherTypes])],cas:d_cas.value.trim(),inci:d_inci.value.trim(),ifra:cleanLabel(d_ifra.value),personal:cleanLabel(d_personal.value)});if(m.kind==='香基'&&!m.type.includes('香基'))m.type.unshift('香基');if(m.kind==='精油'&&!m.type.includes('精油'))m.type.unshift('精油');if(m.kind==='單體')m.type=m.type.filter(t=>t!=='香基'&&t!=='精油');m.advisors=[...document.querySelectorAll('[data-adv-name]')].map(inp=>{const i=inp.dataset.advName;return {name:(inp.value||'Re.').replace('韋老師','Re.'),text:document.querySelector(`[data-adv-text="${i}"]`).value};});normalizeItem(m);saveDb();renderLibrary();renderFormula();openDrawer(m.id);}
-function addAdvisor(){const m=db.find(x=>x.id===currentId);if(!m)return;m.advisors=m.advisors||[];m.advisors.push({name:'',text:''});document.getElementById('advisorList').innerHTML=renderAdvisors(m);}
-function removeAdvisor(i){const m=db.find(x=>x.id===currentId);if(!m)return;m.advisors.splice(i,1);document.getElementById('advisorList').innerHTML=renderAdvisors(m);}
-function deleteMaterial(){if(!currentId)return;if(isCWMaterial(db.find(x=>x.id===currentId))){alert('CW KPIA 80 種基準原料需保留；可編輯聞香筆記。');return;}if(confirm('確定刪除此原料？')){db=db.filter(x=>x.id!==currentId);saveDb();closeDrawer();renderLibrary();renderFormula();}}
-function openNewMaterial(){const id=Math.max(1080,...db.map(x=>+x.id||0))+1;db.push({id,en:'New Material',cn:'',note:[],type:[],alias:[],cas:'',inci:'',ifra:'',personal:'',advisors:[],kind:'單體'});saveDb();renderLibrary();openDrawer(id);}
+function saveDrawer(){const m=drawerMaterial();if(!m)return;if(!d_en.value.trim()||d_en.value.trim()==='New Material'){alert('請填寫英文原料名稱');return;}if(!saveMaterialSafety(m))return;const selectedTypes=selectedValues('d_type_select');const otherTypes=(document.getElementById('d_type_other')?.value||'').split(',').map(x=>cleanLabel(x.trim())).filter(Boolean);Object.assign(m,{en:cleanLabel(d_en.value.trim()),cn:cleanLabel(d_cn.value.trim()),kind:d_kind.value,note:selectedValues('d_note_select'),type:[...new Set([...selectedTypes,...otherTypes])],cas:d_cas.value.trim(),inci:d_inci.value.trim(),ifra:cleanLabel(d_ifra.value),personal:cleanLabel(d_personal.value)});if(m.kind==='香基'&&!m.type.includes('香基'))m.type.unshift('香基');if(m.kind==='精油'&&!m.type.includes('精油'))m.type.unshift('精油');if(m.kind==='單體')m.type=m.type.filter(t=>t!=='香基'&&t!=='精油');m.advisors=[...document.querySelectorAll('[data-adv-name]')].map(inp=>{const i=inp.dataset.advName;return {name:(inp.value||'Re.').replace('韋老師','Re.'),text:document.querySelector(`[data-adv-text="${i}"]`).value};});normalizeItem(m);
+  const adding=!!pendingMaterial, toFormula=pendingAddToFormula;
+  if(adding){m.id=nextMaterialId();db.push(m);pendingMaterial=null;pendingAddToFormula=false;currentId=m.id;}
+  saveDb();renderLibrary();
+  if(adding&&toFormula){closeDrawer();addFormulaRow(m.id);switchTabDirect('formula');flash('已新增原料並加入目前配方');}
+  else{renderFormula();openDrawer(m.id);}
+}
+function addAdvisor(){const m=drawerMaterial();if(!m)return;m.advisors=m.advisors||[];m.advisors.push({name:'',text:''});document.getElementById('advisorList').innerHTML=renderAdvisors(m);}
+function removeAdvisor(i){const m=drawerMaterial();if(!m)return;m.advisors.splice(i,1);document.getElementById('advisorList').innerHTML=renderAdvisors(m);}
+function deleteMaterial(){
+  saveActiveFormulaFromDom();
+  const m=drawerMaterial();if(!m||pendingMaterial)return;
+  if(isCWMaterial(m)){alert('CW KPIA 80 種基準原料需保留；可編輯聞香筆記。');return;}
+  if(referencedMaterialIds().has(String(m.id))){alert('此原料仍在配方中使用，請先從相關配方移除，避免舊配方失效。');return;}
+  if(confirm('確定刪除此原料？')){db=db.filter(x=>String(x.id)!==String(m.id));saveDb();closeDrawer();renderLibrary();renderFormula();}
+}
+function openNewMaterial(addToFormula=false){
+  saveActiveFormulaFromDom();
+  pendingMaterial={id:nextMaterialId(),en:'',cn:'',note:[],type:[],alias:[],cas:'',inci:'',ifra:'',personal:'',advisors:[],kind:'單體'};
+  pendingAddToFormula=addToFormula;openDrawer(pendingMaterial.id);
+  document.getElementById('drawerTitle').textContent='新增原料';
+}
 let formulas=[];
 let activeFormulaId='';
 let rows=[];
@@ -426,10 +460,14 @@ function importedRowFromPayload(row){return {materialId:row.materialId||'',conce
 function importedFormulaFromPayload(item,index=0){const payload=item.payload||item;const rawRows=Array.isArray(item.rows)?item.rows:(Array.isArray(payload.formula)?payload.formula:[]);const f=emptyFormulaData(payload.workName||item.workName||`匯入配方 ${index+1}`);Object.assign(f,{id:item.id||payload.formulaId||uid(),studentName:payload.studentName||item.studentName||'',classSession:payload.classSession||item.classSession||'',workName:payload.workName||item.workName||`匯入配方 ${index+1}`,perfumeCapacity:String(payload.perfumeCapacity ?? item.perfumeCapacity ?? '10'),perfumeConcentration:payload.perfumeConcentration ?? item.perfumeConcentration ?? '20%',productCategory:payload.productCategory || item.productCategory || '',formulaDate:payload.formulaDate||item.formulaDate||todayISO(),weather:payload.weather||item.weather||'',temperature:payload.temperature||item.temperature||'',quickNote:payload.quickNote||item.quickNote||'',designNote:payload.note||item.designNote||''});f.rows=(rawRows.length?rawRows.map(importedRowFromPayload):Array.from({length:8},emptyFormulaRow));return f;}
 function normalizeImportedFormulas(data){if(!data)return [];if(Array.isArray(data.formulas))return data.formulas.map(importedFormulaFromPayload).filter(Boolean);if(Array.isArray(data.formula)||data.payload)return [importedFormulaFromPayload(data,0)];return [];}
 function applyImportedFormulas(imported){if(!imported.length){flash('這個 JSON 沒有可匯入的配方');return;}saveActiveFormulaFromDom();formulas=imported.map((f,i)=>({...f,id:f.id||uid(),workName:f.workName||`匯入配方 ${i+1}`}));activeFormulaId=formulas[0].id;rows=formulas[0].rows.map(r=>({...emptyFormulaRow(),...r}));applyMetaToDom(formulas[0]);persistFormulas();renderFormulaList();renderFormula();flash(`已匯入 ${formulas.length} 支配方`);}
-function importFormulaFile(event){const file=event.target.files&&event.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);const imported=normalizeImportedFormulas(data);importMaterialBackup(data,imported);applyImportedFormulas(imported);}catch(err){console.error(err);flash('JSON 格式無法讀取');}finally{event.target.value='';}};reader.readAsText(file,'utf-8');}
+function importFormulaFile(event){const file=event.target.files&&event.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);const imported=normalizeImportedFormulas(data);if(!imported.length){flash('這個 JSON 沒有可匯入的配方');return;}if(!confirm('匯入將取代本機目前所有配方。請先下載 JSON 備份。確定繼續？'))return;importMaterialBackup(data,imported);applyImportedFormulas(imported);}catch(err){console.error(err);flash('JSON 格式無法讀取');}finally{event.target.value='';}};reader.readAsText(file,'utf-8');}
 
-async function submitFormula(){const endpoint=(window.HFUGUE_CONFIG&&window.HFUGUE_CONFIG.SUBMIT_ENDPOINT)||SUBMIT_FALLBACK;if(!endpoint){flash('尚未設定送出網址');return;}try{flash('送出中…');const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(buildAllPayload())});const txt=await res.text();flash('已送出所有配方給 Hana 老師');}catch(err){console.error(err);flash('送出失敗，請改下載 JSON 備份');}}
-function init(){loadDb();renderLibrary();loadFormula();renderFormulaList();renderFormula();}
+async function submitFormula(){const endpoint=(window.HFUGUE_CONFIG&&window.HFUGUE_CONFIG.SUBMIT_ENDPOINT)||SUBMIT_FALLBACK;if(!endpoint){flash('尚未設定送出網址');return;}try{flash('送出中…');const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(buildAllPayload())});if(!res.ok)throw new Error('HTTP '+res.status);flash('已送出所有配方給 Hana 老師');}catch(err){console.error(err);flash('送出失敗，請改下載 JSON 備份');}}
+function init(){loadDb();renderLibrary();loadFormula();renderFormulaList();renderFormula();
+  ['studentName','classSession','workName','formulaDate','weather','temperature','quickNote','designNote'].forEach(id=>{
+    document.getElementById(id)?.addEventListener('input',()=>{storeFormulaState();if(id==='workName')renderFormulaList();});
+  });
+}
 init();
 </script>
 <script>
