@@ -183,3 +183,65 @@ test('CW material details display all three category limits, document status and
   const partial=c.materialSafetyFields(materials.find(m=>m.id==='1074'));assert.match(partial,/Cat.10B[^]*資料不足／待複核/);
   const wrong=c.materialSafetyFields({...materials[0],en:'Wrong name'});assert.match(wrong,/身分不一致/);assert.doesNotMatch(wrong,/11.049%/);
 });
+
+
+function studentApp(){
+  const html=fs.readFileSync('organ/index.html','utf8');
+  const app=html.match(/<script>\s*const SUBMIT_FALLBACK[\s\S]*?<\/script>/)[0].replace(/^<script>/,'').replace(/<\/script>$/,'').replace('\ninit();','');
+  const storage=new Map(),alerts=[];
+  const node=()=>({value:'',textContent:'',innerHTML:'',classList:{add(){},remove(){}},selectedOptions:[]});
+  const nodes=new Map(),get=id=>{if(!nodes.has(id))nodes.set(id,node());return nodes.get(id);};
+  const c=vm.createContext({window:{HFUGUE_SAFETY_DATA:source},HanaFormula:E,
+    localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},
+    document:{getElementById:get,querySelectorAll:()=>[]},
+    alert:m=>alerts.push(m),confirm:()=>true});
+  vm.runInContext(app,c);
+  // No real student record or network request is used.
+  vm.runInContext('loadDb(); formulas=[emptyFormulaData()]; activeFormulaId=formulas[0].id; rows=formulas[0].rows; renderLibrary=()=>{}; renderFormula=()=>{}; switchTabDirect=()=>{}; flash=()=>{}; openDrawer=id=>{currentId=id;};',c);
+  for(const key of ['d_en','d_cn','d_kind','d_cas','d_inci','d_ifra','d_personal'])c[key]=get(key);
+  c.d_kind.value='單體';
+  c.isCWMaterial=m=>Object.hasOwn(source.materialNames,String(m.id));
+  c.saveMaterialSafety=m=>{m.ifraSafety={status:'missing'};return true;};
+  return {c,run:code=>vm.runInContext(code,c),storage,alerts};
+}
+test('new custom material is a draft until named and saved; cancel leaves library unchanged',()=>{
+  const {c,run,alerts}=studentApp();
+  assert.equal(run('db.length'),90);
+  run('openNewMaterial(true)');
+  assert.equal(run('db.length'),90);
+  run('saveDrawer()');assert.match(alerts.at(-1),/英文原料名稱/);
+  run('closeDrawer()');
+  assert.equal(run('db.length'),90);
+  assert.equal(run('pendingMaterial'),null);
+  run('openNewMaterial(true)');
+  c.d_en.value='Fictional test material';c.d_cn.value='測試原料';c.d_cas.value='example';
+  run('saveDrawer()');
+  assert.equal(run('db.length'),91);
+  assert.equal(run('String(rows[0].materialId)===String(db.at(-1).id)'),true);
+  assert.equal(run('rows[0].concentration'),'100%');
+  assert.equal(run('pendingMaterial'),null);
+  assert.equal(run('JSON.parse(localStorage.getItem(DB_KEY)).at(-1).en'),'Fictional test material');
+});
+test('custom material used in another formula cannot be deleted or accidentally reassigned',()=>{
+  const {run,alerts}=studentApp();
+  run("db.push({id:4001,en:'Used custom',kind:'單體'}); formulas.push({...emptyFormulaData(),rows:[{materialId:'4001'}]});currentId=4001;deleteMaterial()");
+  assert.equal(run('db.some(m=>m.id===4001)'),true);
+  assert.match(alerts.at(-1),/仍在配方中使用/);
+  run("formulas.push({...emptyFormulaData(),rows:[{materialId:'5000'}]});persistFormulas()");
+  assert.equal(run('nextMaterialId()'),5001);
+  run("db.push({id:4002,en:'Unused custom',kind:'單體'});currentId=4002;deleteMaterial()");
+  assert.equal(run('db.some(m=>m.id===4002)'),false);
+});
+test('a missing legacy material reference reserves its ID during textbook and custom material creation',()=>{
+  const {run}=studentApp();
+  run("localStorage.setItem(DB_KEY,JSON.stringify([])); localStorage.setItem(FORMULA_KEY,JSON.stringify({formulas:[{rows:[{materialId:'1081'},{materialId:'6000'}]}]}));loadDb()");
+  assert.equal(run('db.some(m=>m.id===1081)'),false);
+  assert.equal(run('nextMaterialId()'),6001);
+});
+test('formula manager exposes new, copy, delete and direct material creation controls',()=>{
+  const html=fs.readFileSync('organ/index.html','utf8');
+  assert.match(html,/onclick="openNewMaterial\(true\)">＋ 新增原料並加入配方/);
+  assert.match(html,/onclick="newFormula\(\)"/);
+  assert.match(html,/onclick="duplicateFormula\(\)"/);
+  assert.match(html,/onclick="deleteCurrentFormula\(\)"/);
+});

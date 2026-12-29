@@ -133,7 +133,7 @@ function importMaterialBackup(data, imported) {
     material.id = Number(material.id);
     const same = db.find(m=>String(m.id)===String(material.id));
     if (same && JSON.stringify(same)!==JSON.stringify(material)) {
-      material.id = Math.max(1080,...db.map(m=>+m.id || 0))+1;
+      material.id = nextMaterialId();
     }
     remap.set(String(incoming.id),material.id);
     if (!same || material.id!==same.id) db.push(material);
@@ -141,3 +141,4 @@ function importMaterialBackup(data, imported) {
   imported.forEach(f=>f.rows.forEach(r=>{if(remap.has(String(r.materialId)))r.materialId=remap.get(String(r.materialId));}));
   saveDb();renderLibrary();
 }
+
