@@ -15,18 +15,19 @@
     .inquiry-hero{max-width:760px}
     .inquiry-form{width:100%;max-width:820px;margin:28px auto 0}
     .field{margin-bottom:24px}
-    .field label,.field legend{display:block;margin-bottom:9px;font-size:14px;font-weight:500;letter-spacing:.04em}
+    .field label,.field legend{display:block;margin-bottom:9px;font-size:18px;font-weight:500;letter-spacing:.04em}
     .field input,.field select,.field textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);background:#fff;padding:13px 14px;font:inherit;color:inherit}
     .field textarea{min-height:150px;resize:vertical}
     .field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
     .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px}
-    .choices label{display:flex;align-items:flex-start;gap:8px;margin:0;font-size:14px;font-weight:400;line-height:1.6}
+    .choices label{display:flex;align-items:flex-start;gap:8px;margin:0;font-size:18px;font-weight:400;line-height:1.6}
     .choices input{width:auto;margin-top:.3em}
-    .form-note{margin-top:18px;color:var(--gray500);font-size:13px;line-height:1.8}
+    .form-note{margin-top:18px;color:var(--gray700);font-size:17px;line-height:1.8}
     .form-status{display:none;margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
     .form-status h2{margin:0 0 8px;font-size:22px;font-weight:500}.form-status p{margin:0;color:var(--gray700)}
     .form-back{display:inline-flex;align-items:center;gap:12px;margin-top:24px;color:inherit;text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:6px;font-size:14px;letter-spacing:.05em}
-    @media(max-width:760px){.field-grid,.choices{grid-template-columns:1fr}}
+    @media(max-width:760px){.field-grid,.choices{grid-template-columns:1fr}.field input,.field select,.field textarea{font-size:19px}.field label,.field legend,.choices label{font-size:17px}}
+    .inquiry-form{font-family:"Noto Serif TC","Source Han Serif TC",serif}.field input,.field select,.field textarea{font-size:20px}.choices input{flex-shrink:0}@media(max-width:760px){.field input,.field select,.field textarea{font-size:19px}}
   </style>
   <link id="hana-layout-css" rel="stylesheet" href="/assets/runtime-layout.css" />
 </head>
@@ -37,7 +38,7 @@
     <div class="wrap inquiry-hero">
       <p class="eyebrow">BUSINESS INQUIRY</p>
       <h1>品牌與產品開發洽詢</h1>
-      <p class="lead">歡迎提供產品或禮贈需求、預估數量與交期。</p>
+      <p class="lead">歡迎提供產品、禮贈或企業團體活動需求，我們會依您目前的專案階段確認合作方向。</p>
       <a class="form-back" href="/product-development/">← 返回品牌與產品開發</a>
     </div>
   </header>
@@ -82,7 +83,7 @@
             <div class="field"><label for="budget">預算範圍</label><select id="budget" name="預算範圍"><option value="">尚未確定／希望先討論</option><option>NT$ 50,000 以下</option><option>NT$ 50,000–150,000</option><option>NT$ 150,000–300,000</option><option>NT$ 300,000 以上</option></select></div>
           </div>
 
-          <div class="field"><label for="project">需求說明 *</label><textarea id="project" name="專案說明" required placeholder="例如商品用途、預估份數、希望的香氣風格，或需要協助的設計項目。"></textarea></div>
+          <div class="field"><label for="project">需求說明 *</label><p id="projectHint" class="form-note">請描述合作目的、預估數量、時間及目前進度；初次洽詢不必提交私人配方。</p><textarea id="project" name="專案說明" aria-describedby="projectHint" required placeholder="例如商品用途、預估份數、希望的香氣風格，或需要協助的設計項目。"></textarea></div>
           <div class="field"><label for="reference">參考連結</label><input id="reference" name="參考連結" type="url" placeholder="品牌官網、社群、企劃頁面或其他參考網址" /></div>
           <div class="field"><label for="note">補充說明</label><textarea id="note" name="補充說明"></textarea></div>
 
@@ -123,6 +124,16 @@
       serviceInputs.forEach((input) => {
         if (input.value === serviceMap[requestedService]) input.checked = true;
       });
+    }
+
+    const projectHint = document.getElementById("projectHint");
+    const projectField = document.getElementById("project");
+    if (requestedService === "corporate-workshop") {
+      projectHint.textContent = "請提供活動目的、人數、日期、可用時間、地點、作品形式及預算；若有場地或氣味敏感需求也請說明。";
+      projectField.placeholder = "例如員工團建、品牌會員活動或 VIP 體驗；預計人數、日期與地點。";
+    } else if (requestedService === "product-development") {
+      projectHint.textContent = "請提供產品用途、預估數量、預算、希望推出時間，以及是否已有配方或樣品；初次洽詢不必提交私人完整配方。";
+      projectField.placeholder = "例如品牌香水、禮贈香氛、小量試作或已有樣品需進一步開發。";
     }
 
     const sourcePage = form.querySelector('input[name="來源頁面"]');
